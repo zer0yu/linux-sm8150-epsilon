@@ -1,0 +1,34 @@
+{
+  "project": "linux-sm8150-epsilon",
+  "device": "microsoft-surface-duo",
+  "soc": "sm8150",
+  "codename": "epsilon",
+  "baseline": {
+    "kernel": {
+      "repo": "https://github.com/torvalds/linux",
+      "ref": "v6.19",
+      "ref_type": "tag",
+      "note": "shallow clone at workspace build/linux; pin recorded in state/SOURCE-MANIFEST.md"
+    },
+    "patch_series": {
+      "repo": "https://github.com/sam1am/linuxduobench",
+      "branch": "duo-safety",
+      "commit": "96bbd77503c7c03ffa2033a06a39ec7bd0e07fe8",
+      "series_path": "tools/linux/kernel/series",
+      "pending_path": "tools/linux/kernel/pending",
+      "patch_count": 92,
+      "config_fragment": "arch/arm64/configs/duo.config (added by patch 0048)"
+    },
+    "reference_release": {
+      "repo": "https://github.com/brysonwf/linuxduobench",
+      "tag": "v6.19.0-00090-ram",
+      "asset": "duo-ram-6.19.0-00090.img",
+      "sha256": "2cfaf0d84303231a1ac2e0fd7d3c4388d1cf26bf52a820e9e1b9100044a80822"
+    }
+  },
+  "expected_artifacts": [
+    "arch/arm64/boot/Image.gz",
+    "arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo.dtb",
+    "modules (per duo.config)"
+  ]
+}
