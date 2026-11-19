@@ -30,5 +30,17 @@
     "arch/arm64/boot/Image.gz",
     "arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo.dtb",
     "modules (per duo.config)"
-  ]
+  ],
+  "built_artifacts": {
+    "date": "2026-11-19",
+    "kernel_release": "6.19.0-00092-g0c3540141cad",
+    "sha256": {
+      "Image.gz": "65e7565219a615d10b7318b50e039ba1b2ad030da4dcc773a45a1807fa856a80",
+      "sm8150-microsoft-surface-duo.dtb": "670ce4b68b955d0d215b158407d05ba434f2aa430b29b6ba8604ac559b6128f1",
+      "kernel-6.19.config": "7441a4e5685e81e4c60da652bed2610a5f3cf2f4bd813389539f0fd95802c9ad",
+      "modules-6.19.tar.gz": "c076fdf78b25f3456649f4d18f7468cc4ea8cf8df356def4ce7eddef75887831",
+      "duo-ram-6.19.0-openduo1.img": "865a96a7d0cde605fe4f6c48d8a168b72829f017d4377b386ffd07207a1b891f"
+    },
+    "boot_verified": "2026-11-19 ABL fastboot boot on duo-att: kernel up, both DSI panels, USB net, SSH, touch HID; evidence/public/ramboot-6.19-evidence.md"
+  }
 }
