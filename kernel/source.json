@@ -32,15 +32,16 @@
     "modules (per duo.config)"
   ],
   "built_artifacts": {
-    "date": "2026-11-19",
-    "kernel_release": "6.19.0-00092-g0c3540141cad",
+    "date": "2026-11-20",
+    "kernel_release": "6.19.0-00097-g8cdfedadc139",
+    "series_local": "0093-0097",
     "sha256": {
-      "Image.gz": "65e7565219a615d10b7318b50e039ba1b2ad030da4dcc773a45a1807fa856a80",
-      "sm8150-microsoft-surface-duo.dtb": "670ce4b68b955d0d215b158407d05ba434f2aa430b29b6ba8604ac559b6128f1",
-      "kernel-6.19.config": "7441a4e5685e81e4c60da652bed2610a5f3cf2f4bd813389539f0fd95802c9ad",
-      "modules-6.19.tar.gz": "c076fdf78b25f3456649f4d18f7468cc4ea8cf8df356def4ce7eddef75887831",
-      "duo-ram-6.19.0-openduo1.img": "865a96a7d0cde605fe4f6c48d8a168b72829f017d4377b386ffd07207a1b891f"
+      "Image.gz": "d7de938ee7b0b94caea00acccce78d92772ce88950a207bd9a03e8e5e680fe66",
+      "sm8150-microsoft-surface-duo.dtb": "618e8c483a8870c48c68dd0204fea5a2cac8230ac9138de8d4ca82c104de40fa",
+      ".config": "0bb9fafa70a148894d6e47ec7d4a7efdd066a771aca50dd76c89fe18656633f7",
+      "modules-00097.tar.gz": "9436ccab71599f5992d3fb05afa28908b7e92a271b6d7013a27ec26a4911c8e6",
+      "duo-root-6.19.0-00097.img": "cb3e6622e38344b05fc64cfe0e4ca591c85228031d1f33d88fd0f6c619850056"
     },
-    "boot_verified": "2026-11-19 ABL fastboot boot on duo-att: kernel up, both DSI panels, USB net, SSH, touch HID; evidence/public/ramboot-6.19-evidence.md"
+    "boot_verified": "NOT_TESTED — last verified boot: 6.19.0-00092 (2026-11-19, evidence/public/ramboot-6.19-evidence.md); prior hashes: Image.gz 65e75652..., dtb 670ce4b6..."
   }
 }

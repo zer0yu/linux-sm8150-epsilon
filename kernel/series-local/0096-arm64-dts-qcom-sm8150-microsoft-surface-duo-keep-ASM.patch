@@ -45,17 +45,17 @@ diff --git a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi b/ar
 index eff2cd9..106d25d 100644
 --- a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi
 +++ b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi
-@@ -37,9 +37,4 @@
+@@ -37,10 +37,3 @@
  			};
  		};
  };
+-
 -/* MultiMedia2 front end (capture during playback) needs its own ASM DAI */
 -&q6asmdai {
 -	dai@1 {
 -		reg = <MSM_FRONTEND_DAI_MULTIMEDIA2>;
 -	};
 -};
-+
 -- 
 2.56.1
 
