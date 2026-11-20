@@ -33,15 +33,23 @@
   ],
   "built_artifacts": {
     "date": "2026-11-20",
-    "kernel_release": "6.19.0-00097-g8cdfedadc139",
-    "series_local": "0093-0097",
+    "kernel_release": "6.19.0-00108",
+    "release_note": "localversion pin — worktree git metadata unavailable in duo-vol so git describe yields no suffix; patch count 108 tracks the series",
+    "series_local": "0093-0108 (0098-0108 = suspend-enablement ports from OpenDuo, see reports/02-patch-ledger.md)",
     "sha256": {
-      "Image.gz": "d7de938ee7b0b94caea00acccce78d92772ce88950a207bd9a03e8e5e680fe66",
-      "sm8150-microsoft-surface-duo.dtb": "618e8c483a8870c48c68dd0204fea5a2cac8230ac9138de8d4ca82c104de40fa",
-      ".config": "0bb9fafa70a148894d6e47ec7d4a7efdd066a771aca50dd76c89fe18656633f7",
-      "modules-00097.tar.gz": "9436ccab71599f5992d3fb05afa28908b7e92a271b6d7013a27ec26a4911c8e6",
-      "duo-root-6.19.0-00097.img": "cb3e6622e38344b05fc64cfe0e4ca591c85228031d1f33d88fd0f6c619850056"
+      "Image.gz": "3777ddaf61d06b1ec086f21e55aeb356d4ff7910d5bb996014ea2e295537878e",
+      "sm8150-microsoft-surface-duo.dtb": "a9345f2e8d0e0bff42a0088845360ad5d4480cf1ff02f204b943bf7a610476a0",
+      ".config": "c9140b20e9ab9551724fa5d4075a7517c582869a8ee33aa7b513aaed26816ec1",
+      "modules-00108.tar.gz": "4bcc62744fbe19c827c9b7c900aaf75e85b1bda87fd5737035359fe8da151bd3",
+      "duo-root-6.19.0-00108.img": "d6e8f0c0c30478850bc15ad33c985c6e5753f755312fb135cfd3a9a23c93e7e6"
     },
-    "boot_verified": "NOT_TESTED — last verified boot: 6.19.0-00092 (2026-11-19, evidence/public/ramboot-6.19-evidence.md); prior hashes: Image.gz 65e75652..., dtb 670ce4b6..."
+    "image_note": "duo-root img packed via linuxduobench make-abl-image.sh; header/addrs from device-verified duo-root-00095-dtfix2.img as ABL reference; labels from dt31-fixup-labels.txt (no live DTBO merge check)",
+    "prior": {
+      "6.19.0-00097-g8cdfedadc139": {
+        "Image.gz": "d7de938ee7b0b94caea00acccce78d92772ce88950a207bd9a03e8e5e680fe66",
+        "duo-root-6.19.0-00097.img": "cb3e6622e38344b05fc64cfe0e4ca591c85228031d1f33d88fd0f6c619850056"
+      }
+    },
+    "boot_verified": "NOT_TESTED — last verified boot: 6.19.0-00092 (2026-11-19, evidence/public/ramboot-6.19-evidence.md); 00097 img and 00108 build not yet booted"
   }
 }
