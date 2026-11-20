@@ -33,15 +33,15 @@
   ],
   "built_artifacts": {
     "date": "2026-11-20",
-    "kernel_release": "6.19.0-00110",
-    "release_note": "localversion pin — worktree git metadata unavailable in duo-vol so git describe yields no suffix; patch count 110 tracks the series",
-    "series_local": "0093-0110 (0098-0110 = suspend-enablement + dwc3/flash ports from OpenDuo, see reports/02-patch-ledger.md)",
+    "kernel_release": "6.19.0-00114",
+    "release_note": "localversion pin — worktree git metadata unavailable in duo-vol so git describe yields no suffix; patch count 114 tracks the series",
+    "series_local": "0093-0114 (0098-0114 = suspend-enablement + dwc3/flash/a6xx-recovery ports from OpenDuo, see reports/02-patch-ledger.md)",
     "sha256": {
-      "Image.gz": "2a2fb4446660a68211104e91fc9e1527fd6ba3bc02f57f39e69f61d767fe1888",
+      "Image.gz": "b13680eb6eb1764a04c38e09e83ed0d96a2a3f12d906e6c8d65cbd409bf61c74",
       "sm8150-microsoft-surface-duo.dtb": "a9345f2e8d0e0bff42a0088845360ad5d4480cf1ff02f204b943bf7a610476a0",
       ".config": "c9140b20e9ab9551724fa5d4075a7517c582869a8ee33aa7b513aaed26816ec1",
-      "modules-00110.tar.gz": "f1aeb34b450ace73516bcfb3e59d4d951c9c5ba276047b2bf33c8f0f5bf51bbf",
-      "duo-root-6.19.0-00110.img": "a1066fa119d8c1fc6cf14964a32d36749fcddaf27ade9adc7d10e0b3b12e6aeb"
+      "modules-00114.tar.gz": "2b36884243a83725174016da67154fa401c5e9397cc3dbe2e3a49d4e4a868c42",
+      "duo-root-6.19.0-00114.img": "ddbd4438f2b21afeda804f94de67dac73583fc23d367a419cfb623636171ff9c"
     },
     "image_note": "duo-root img packed via linuxduobench make-abl-image.sh; header/addrs from device-verified duo-root-00095-dtfix2.img as ABL reference; labels from dt31-fixup-labels.txt (no live DTBO merge check)",
     "prior": {
