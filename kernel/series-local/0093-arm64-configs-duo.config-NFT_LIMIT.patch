@@ -1,0 +1,23 @@
+From 35e4418bbd91f5751751d2a807a91bd2a28d246a Mon Sep 17 00:00:00 2001
+From: OpenDuo1 <openduo1@localhost>
+Date: Thu, 19 Nov 2026 15:24:19 +0000
+Subject: [PATCH] arm64: configs: duo.config: NFT_LIMIT for the OpenDuo
+ firewall
+
+duo-firewall.service rates ICMP echo to 10/s; without the limit\nexpression the whole table fails to load and the unit dies.\n\nAssisted-by: Devin
+---
+ arch/arm64/configs/duo.config | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/arm64/configs/duo.config b/arch/arm64/configs/duo.config
+index dc98a33a0..e9c69be7a 100644
+--- a/arch/arm64/configs/duo.config
++++ b/arch/arm64/configs/duo.config
+@@ -513,3 +513,4 @@ CONFIG_NETFILTER_XT_MATCH_MARK=y
+ CONFIG_NETFILTER_XT_TARGET_MARK=y
+ CONFIG_NETFILTER_XT_TARGET_CONNMARK=y
+ CONFIG_NETFILTER_XT_MATCH_OWNER=y
++CONFIG_NFT_LIMIT=y
+-- 
+2.47.3
+

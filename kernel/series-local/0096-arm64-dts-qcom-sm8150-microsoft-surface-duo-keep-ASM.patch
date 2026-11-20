@@ -1,0 +1,61 @@
+From 4755c83202bc838447d76fc0260b62487b73ed31 Mon Sep 17 00:00:00 2001
+From: duo-workbench <duo@localhost>
+Date: Fri, 20 Nov 2026 14:29:54 +0800
+Subject: [PATCH] arm64: dts: qcom: sm8150-microsoft-surface-duo: keep ASM FE
+ dai nodes in reg order
+
+of_q6asm_parse_dai_data() fills pdata->dais[] in DT child-node order and
+sound-dai = <&q6asmdai N> selects the Nth entry of that array
+(snd_soc_get_dlc's index walk), not the dai whose reg is N. audio.dtsi
+declared dai@0 then dai@2 while mic.dtsi (included later) appended dai@1,
+so the compiled blob had children [dai@0, dai@2, dai@1] and registered
+[MM1, MM3, MM2]: <&q6asmdai 1> bound the MultiMedia2 link to the MM3
+session and <&q6asmdai 2> bound the MultiMedia3 link to the MM2 session.
+
+Symptoms on 6.19.0-00095: capture opens on MultiMedia2 walked the
+MultiMedia3 Mixer (whose SLIMBUS_0_TX route was never set by UCM) ->
+"no backend DAIs enabled" -EINVAL; the HDMI front end got the MM2 session.
+
+Declare dai@1 alongside dai@0/dai@2 in audio.dtsi and drop the late
+&q6asmdai append in mic.dtsi so index order == reg order, matching the
+upstream qcom convention.
+
+Assisted-by: Devin (SWE-2 Max)
+---
+ .../boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi  | 4 ++++
+ .../boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi    | 7 +------
+ 2 files changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi
+index 8215281..3a51eac 100644
+--- a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi
+@@ -287,6 +287,10 @@
+ 						reg = <MSM_FRONTEND_DAI_MULTIMEDIA1>;
+ 					};
+ 
++					dai@1 {
++						reg = <MSM_FRONTEND_DAI_MULTIMEDIA2>;
++					};
++
+ 					dai@2 {
+ 						reg = <MSM_FRONTEND_DAI_MULTIMEDIA3>;
+ 					};
+diff --git a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi
+index eff2cd9..106d25d 100644
+--- a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-mic.dtsi
+@@ -37,9 +37,4 @@
+ 			};
+ 		};
+ };
+-/* MultiMedia2 front end (capture during playback) needs its own ASM DAI */
+-&q6asmdai {
+-	dai@1 {
+-		reg = <MSM_FRONTEND_DAI_MULTIMEDIA2>;
+-	};
+-};
++
+-- 
+2.56.1
+

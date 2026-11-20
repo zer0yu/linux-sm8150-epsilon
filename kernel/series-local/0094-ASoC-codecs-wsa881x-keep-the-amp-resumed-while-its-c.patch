@@ -1,0 +1,69 @@
+From b06e8616f83df2b166ec3db66d0a236216b69e51 Mon Sep 17 00:00:00 2001
+From: duo-workbench <duo@localhost>
+Date: Fri, 20 Nov 2026 04:51:29 +0000
+Subject: [PATCH 94/95] ASoC: codecs: wsa881x: keep the amp resumed while its
+ component is bound
+
+The WSA881x slave autosuspends 3 s after it probes; its regmap then goes
+cache-only. When the sound card comes up inside that window, DAPM power-up
+writes to registers that are not cached yet - e.g. bit 7 of
+WSA881X_SPKR_DAC_CTL (0x311c) and the PA PRE_PMU writes
+(0x311b/0x311f/0x3122) - fail with -EBUSY and are dropped. DAPM still
+records the widgets as powered and never retries: the amp is powered and
+streams, its DAC and PA stay off in hardware, the speaker is silent.
+
+Hold a runtime-PM reference for as long as the ASoC component is bound so
+the slave stays attached and its registers writable. Root-caused on the
+Surface Duo; the linuxduobench duo-speaker-dac service repairs the same
+race in user space until this lands.
+
+BRING-UP: a generic upstream fix would resume the component before
+servicing cache-miss writes instead of pinning it awake.
+---
+ sound/soc/codecs/wsa881x.c | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/sound/soc/codecs/wsa881x.c b/sound/soc/codecs/wsa881x.c
+index 2fc234adc..da2652ea2 100644
+--- a/sound/soc/codecs/wsa881x.c
++++ b/sound/soc/codecs/wsa881x.c
+@@ -735,12 +735,28 @@ static void wsa881x_init(struct wsa881x_priv *wsa881x)
+ static int wsa881x_component_probe(struct snd_soc_component *comp)
+ {
+ 	struct wsa881x_priv *wsa881x = snd_soc_component_get_drvdata(comp);
++	int ret;
+ 
+ 	snd_soc_component_init_regmap(comp, wsa881x->regmap);
+ 
++	/*
++	 * Keep the slave resumed while bound: the regmap goes cache-only in
++	 * autosuspend and DAPM power-up writes to not-yet-cached registers
++	 * (e.g. DAC enable, PA PRE_PMU) are silently dropped - the amp then
++	 * stays off in hardware while DAPM reports the widgets on.
++	 */
++	ret = pm_runtime_resume_and_get(comp->dev);
++	if (ret < 0 && ret != -EACCES)
++		return ret;
++
+ 	return 0;
+ }
+ 
++static void wsa881x_component_remove(struct snd_soc_component *comp)
++{
++	pm_runtime_put_autosuspend(comp->dev);
++}
++
+ static int wsa881x_put_pa_gain(struct snd_kcontrol *kc,
+ 			       struct snd_ctl_elem_value *ucontrol)
+ {
+@@ -1059,6 +1075,7 @@ static struct snd_soc_dai_driver wsa881x_dais[] = {
+ static const struct snd_soc_component_driver wsa881x_component_drv = {
+ 	.name = "WSA881x",
+ 	.probe = wsa881x_component_probe,
++	.remove = wsa881x_component_remove,
+ 	.controls = wsa881x_snd_controls,
+ 	.num_controls = ARRAY_SIZE(wsa881x_snd_controls),
+ 	.dapm_widgets = wsa881x_dapm_widgets,
+-- 
+2.47.3
+

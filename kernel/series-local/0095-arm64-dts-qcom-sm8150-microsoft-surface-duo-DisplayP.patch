@@ -1,0 +1,80 @@
+From 197c53b38f0beca55cd4aa67c56bb0dfd22f85b6 Mon Sep 17 00:00:00 2001
+From: duo-workbench <duo@localhost>
+Date: Fri, 20 Nov 2026 04:51:46 +0000
+Subject: [PATCH] arm64: dts: qcom: sm8150-microsoft-surface-duo: DisplayPort
+ audio
+
+Wire HDMI-over-DP audio through the ADSP FE/BE model the card already
+uses: a new MultiMedia3 front end (q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA3,
+dai@2) plus a DISPLAY_PORT_RX backend (AFE_PORT_ID_HDMI_OVER_DP_RX,
+0x6020) whose codec is the hdmi-codec that drm_connector_hdmi_audio
+registers under &mdss_dp (#sound-dai-cells = <0>; the same &mdss_dp
+codec reference sc7180-trogdor uses). Routing is the existing
+DISPLAY_PORT_RX Audio Mixer MultiMedia3 mixer control.
+
+The FE becomes a new playback PCM on the Surface-Duo card; UCM gets a
+matching HDMI device so users can route audio to the external display
+or the internal WSA speaker.
+
+BRING-UP: device-local; verified next on device: PCM index + real HDMI
+sink with an external display attached.
+---
+ .../sm8150-microsoft-surface-duo-audio.dtsi   | 28 +++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi
+index 0584578f5..821528156 100644
+--- a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-audio.dtsi
+@@ -63,6 +63,13 @@ cpu {
+ 			};
+ 		};
+ 
++		mm3-dai-link {
++			link-name = "MultiMedia3";
++			cpu {
++				sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA3>;
++			};
++		};
++
+ 		slim-dai-link {
+ 			link-name = "SLIM Playback";
+ 			/* Android's speaker format: one channel (FC), 24 bit, fixed for the whole boot */
+@@ -82,6 +89,23 @@ codec {
+ 			};
+ 		};
+ 
++		dp-dai-link {
++			link-name = "HDMI Playback";
++			cpu {
++				/* HDMI-over-DP AFE port: audio leaves on the USB-C DP link */
++				sound-dai = <&q6afedai DISPLAY_PORT_RX>;
++			};
++
++			platform {
++				sound-dai = <&q6routing>;
++			};
++
++			codec {
++				/* msm-dp registers a hdmi-codec under the DP controller */
++				sound-dai = <&mdss_dp>;
++			};
++		};
++
+ 	};
+ };
+ 
+@@ -262,6 +286,10 @@ q6asmdai: dais {
+ 					dai@0 {
+ 						reg = <MSM_FRONTEND_DAI_MULTIMEDIA1>;
+ 					};
++
++					dai@2 {
++						reg = <MSM_FRONTEND_DAI_MULTIMEDIA3>;
++					};
+ 				};
+ 			};
+ 
+-- 
+2.47.3
+
