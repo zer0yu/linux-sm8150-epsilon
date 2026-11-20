@@ -1,0 +1,122 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Andy1210 <andy1210@gmail.com>
+Date: Sun, 8 Nov 2026 12:48:42 +0100
+Subject: [PATCH 0107] drm/msm/dpu: Keep the command-mode ctl start count in step
+
+pending_ctlstart_cnt counts the CTL starts of a command-mode encoder that
+have not been signalled yet: every flush adds one, the CTL start interrupt
+takes one away, and dpu_encoder_phys_cmd_wait_for_commit_done() waits for
+it to reach zero once the CTL has taken the start. Nothing else ever sets
+it, apart from the phys encoder's init.
+
+A start that is never signalled therefore stays counted for good. That
+happens when a frame gets stuck, for instance when the CTL reset
+requested by the ping-pong done timeout drops a pending start, whose
+interrupt then never comes. From then on the count is one ahead: each
+commit waits out the whole KICKOFF_TIMEOUT_MS for a start that has long
+been taken and fails with "ctl start interrupt wait failed", and the
+display runs at a few frames a second until a reboot. Switching the
+display off and on does not reset the count either.
+
+Keep the count in step: zero it when the encoder is enabled (nothing is in
+flight then) and when its CTL is reset, and count a ctl start wait that
+timed out as done, since it is only waited for once the CTL has taken the
+start.
+
+Assisted-by: Claude:claude-opus-5-5
+
+Ported from OpenDuo (SM8350/Duo 2) series patch 0125 to SM8150/Duo 1
+v6.19; context adapted where the trees diverge.
+Assisted-by: Devin (SWE-2 Max)
+---
+ drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c | x
+ drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_cmd.c | x
+
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+@@ -1334,6 +1334,36 @@
+ 	mutex_unlock(&dpu_enc->enc_lock);
+ }
+ 
++/*
++ * The CTL of a modeset may have driven another display before: the resource
++ * manager gives a CTL released by one CRTC to the next one that needs it,
++ * and a command-mode encoder leaves its interface and DSC paths set in its
++ * CTL when it is disabled. ->setup_intf_cfg() only adds to them, so such a
++ * CTL would drive both interfaces. The CTL now belongs to this encoder's
++ * CRTC alone: clear it before the phys encoders set it up. A CRTC in clone
++ * mode shares its CTL with a writeback encoder, which sets its own paths in
++ * it; leave that CTL as it is.
++ */
++static void _dpu_encoder_clear_ctl_paths(struct dpu_encoder_virt *dpu_enc)
++{
++	struct dpu_hw_ctl *cleared = NULL;
++	int i;
++
++	if (dpu_enc->disp_info.intf_type == INTF_WB ||
++	    drm_crtc_in_clone_mode(dpu_enc->base.crtc->state))
++		return;
++
++	for (i = 0; i < dpu_enc->num_phys_encs; i++) {
++		struct dpu_hw_ctl *ctl = dpu_enc->phys_encs[i]->hw_ctl;
++
++		if (!ctl || ctl == cleared || !ctl->ops.clear_intf_paths)
++			continue;
++
++		ctl->ops.clear_intf_paths(ctl);
++		cleared = ctl;
++	}
++}
++
+ static void dpu_encoder_virt_atomic_enable(struct drm_encoder *drm_enc,
+ 					struct drm_atomic_state *state)
+ {
+@@ -1359,6 +1389,8 @@
+ 	trace_dpu_enc_enable(DRMID(drm_enc), cur_mode->hdisplay,
+ 			     cur_mode->vdisplay);
+ 
++	_dpu_encoder_clear_ctl_paths(dpu_enc);
++
+ 	/* always enable slave encoder before master */
+ 	if (dpu_enc->cur_slave && dpu_enc->cur_slave->ops.enable)
+ 		dpu_enc->cur_slave->ops.enable(dpu_enc->cur_slave);
+@@ -1771,6 +1803,9 @@
+ 		msm_disp_snapshot_state(drm_enc->dev);
+ 	}
+ 
++	/* a start pending in the CTL is gone with the reset */
++	atomic_set(&phys_enc->pending_ctlstart_cnt, 0);
++
+ 	phys_enc->enable_state = DPU_ENC_ENABLED;
+ }
+ 
+diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_cmd.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_cmd.c
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_cmd.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder_phys_cmd.c
+@@ -478,6 +478,10 @@
+ 		return;
+ 	}
+ 
++	/* nothing is in flight on an encoder that was disabled */
++	atomic_set(&phys_enc->pending_kickoff_cnt, 0);
++	atomic_set(&phys_enc->pending_ctlstart_cnt, 0);
++
+ 	dpu_encoder_phys_cmd_enable_helper(phys_enc);
+ 	phys_enc->enable_state = DPU_ENC_ENABLED;
+ }
+@@ -651,6 +655,14 @@
+ 			dpu_encoder_phys_cmd_ctl_start_irq,
+ 			&wait_info);
+ 	if (ret == -ETIMEDOUT) {
++		/*
++		 * Only waited for once the CTL has taken the start (see
++		 * dpu_encoder_phys_cmd_wait_for_commit_done()): the count
++		 * holds a start that will never be signalled, e.g. one
++		 * dropped by a CTL reset after a stuck frame. Every later
++		 * wait would run into the timeout too; count it as done.
++		 */
++		atomic_set(&phys_enc->pending_ctlstart_cnt, 0);
+ 		DPU_ERROR_CMDENC(cmd_enc, "ctl start interrupt wait failed\n");
+ 		ret = -EINVAL;
+ 	} else if (!ret)
