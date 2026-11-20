@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: duo-workbench <duo@localhost>
+Date: Fri, 20 Nov 2026 22:30:00 +0800
+Subject: [PATCH 0106] arm64: dts: qcom: sm8150-microsoft-surface-duo: add the SLPI sleepstate entries
+
+The sensor DSP reads the "sleepstate" SMP2P entry's bit 12 to know
+whether the application processor is awake, and may raise
+"sleepstate_see" to keep it up a moment; Microsoft's own downstream
+sm8150-smp2p.dtsi carries the same pair on the DSPS edge. Add both
+entries plus the qcom,smp2p-sleepstate node so the kernel reports the
+APSS state across suspend/resume (sensors through s2idle).
+
+Adapted from OpenDuo patch 0026 (Duo 2/SM8350) to the Duo 1's
+smp2p-slpi edge.
+
+Assisted-by: Devin (SWE-2 Max)
+---
+ arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-workbench.dtsi | 31 +++
+diff --git a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-workbench.dtsi b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-workbench.dtsi
+--- a/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-workbench.dtsi
++++ b/arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo-workbench.dtsi
+@@ -241,6 +241,37 @@
+ 	};
+ };
+ 
++/*
++ * SLPI sleep state (Microsoft downstream sm8150-smp2p.dtsi has the same two
++ * entries on the DSPS edge): the sensor DSP reads the "sleepstate" entry's
++ * bit 12 to know whether the APSS is awake, and may raise "sleepstate_see"
++ * to keep it up a moment. Without the entry the DSP cannot tell a suspended
++ * APSS from a running one, so sensor events during suspend are mishandled.
++ * qcom,smp2p-sleepstate (drivers/soc/qcom/smp2p_sleepstate.c) keeps the bit
++ * current across suspend/resume.
++ */
++&{/smp2p-slpi} {
++	smp2p_slpi_sleepstate_out: sleepstate-out {
++		qcom,entry-name = "sleepstate";
++		#qcom,smem-state-cells = <1>;
++	};
++
++	smp2p_slpi_sleepstate_in: sleepstate-in {
++		qcom,entry-name = "sleepstate_see";
++		interrupt-controller;
++		#interrupt-cells = <2>;
++	};
++};
++
++/ {
++	slpi-sleepstate {
++		compatible = "qcom,smp2p-sleepstate";
++		qcom,smem-states = <&smp2p_slpi_sleepstate_out 0>;
++		interrupts-extended = <&smp2p_slpi_sleepstate_in 0 IRQ_TYPE_EDGE_RISING>;
++		interrupt-names = "smp2p-sleepstate-in";
++	};
++};
++
+ /* Sensors DSP: split firmware from the phone's modem_a partition (image/slpi.mdt + .bNN), linked by the initramfs. */
+ &remoteproc_slpi {
+ 	firmware-name = "qcom/sm8150/microsoft/slpi.mdt";

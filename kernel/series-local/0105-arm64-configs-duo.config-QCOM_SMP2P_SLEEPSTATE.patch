@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: duo-workbench <duo@localhost>
+Date: Fri, 20 Nov 2026 22:30:00 +0800
+Subject: [PATCH 0105] arm64: configs: duo.config: build the SMP2P sleep-state driver
+
+QCOM_SMP2P_SLEEPSTATE=y: the SLPI reads the "sleepstate" SMP2P entry's
+awake bit (Microsoft's downstream SM8150 DT carries the same pair of
+entries); needed so sensor events survive suspend/resume correctly.
+
+Assisted-by: Devin (SWE-2 Max)
+---
+ arch/arm64/configs/duo.config | 1 +
+diff --git a/arch/arm64/configs/duo.config b/arch/arm64/configs/duo.config
+--- a/arch/arm64/configs/duo.config
++++ b/arch/arm64/configs/duo.config
+@@ -178,6 +178,7 @@
+ CONFIG_QCOM_RMTFS_MEM=y
+ CONFIG_QCOM_SOCINFO=y
+ CONFIG_QCOM_SPM=y
++CONFIG_QCOM_SMP2P_SLEEPSTATE=y
+ CONFIG_QCOM_SPMI_ADC5=y
+ CONFIG_QCOM_SPMI_ADC_TM5=y
+ CONFIG_QCOM_SPMI_TEMP_ALARM=y
