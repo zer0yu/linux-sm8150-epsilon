@@ -1,0 +1,7 @@
+e47657e92c34e1a08596d6590eae1a0af2a89f707deef3daad2e31ffac1d0da4  repositories/linux-sm8150-epsilon/kernel/experiments/stability-20261127/candidate-c-combined/patches/0001-dpu-runtime-suspend-opp.patch
+7ced69895d7d3847e382ce8a105143ff84aedb760c994dd581f3ea7cee6053b5  repositories/linux-sm8150-epsilon/kernel/experiments/stability-20261127/candidate-c-combined/patches/0002-dpu-zero-rate-guard.patch
+d890a18e2ff2af8b40c0165be7d72ba7d036a990fd19cc9be5c480d2db6d6bbe  repositories/linux-sm8150-epsilon/kernel/experiments/stability-20261127/candidate-c-combined/patches/0003-dp-zero-rate-upstream-needs-local-adaptation.patch
+463f8e7b81224ea7428d927aa80d827f8e421fbd0f346c4b93548cd213b55ad6  repositories/linux-sm8150-epsilon/kernel/experiments/stability-20261127/candidate-c-combined/patches/0004-dsi-zero-rate.patch
+1913ae5f09c51aadf4f0109625550c7fe4240dfbbfc5d4ae8aa986e68a54c61b  repositories/linux-sm8150-epsilon/kernel/experiments/stability-20261127/candidate-c-combined/patches/0005-dp-zero-rate-local-remaining.patch
+12bf3809f8599e0c92a5321d89cb812e4be836861e932bfab5f2f62ed47f106b  repositories/linux-sm8150-epsilon/kernel/experiments/stability-20261127/candidate-c-combined/patches/0006-dpu-bandwidth-checked-state.patch
+1b71f702ee0c07e8ef11216ac2c94e5f54a1b21073423b5e89f7b135d3b00d0e  repositories/linux-sm8150-epsilon/kernel/experiments/stability-20261127/candidate-c-combined/patches/0007-dpu-frame-pending-ordering-cwb-owner.patch

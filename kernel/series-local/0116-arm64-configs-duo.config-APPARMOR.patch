@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: duo-workbench <duo@localhost>
+Date: Sat, 21 Nov 2026 17:40:00 +0000
+Subject: [PATCH 0116] arm64: configs: duo.config: AppArmor for the Waydroid
+ container
+
+OpenDuo's android/ hardening (duo2-waydroid-prestart +
+/etc/apparmor.d/lxc-duo2-waydroid + lxc.apparmor.profile in
+/etc/duo2/waydroid/lxc.conf) needs kernel AppArmor. With
+CONFIG_SECURITY_APPARMOR unset the prestart is run with the AppArmor
+steps skipped and the LXC profile line disabled, so the container runs
+unconfined beyond the cgroup2 device allowlist.
+
+Debian's ordering convention puts apparmor before bpf in CONFIG_LSM;
+keep every entry of the previous default list.
+
+Assisted-by: Devin (SWE-2 Max)
+---
+ arch/arm64/configs/duo.config | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/arch/arm64/configs/duo.config b/arch/arm64/configs/duo.config
+--- a/arch/arm64/configs/duo.config
++++ b/arch/arm64/configs/duo.config
+@@ -514,3 +514,8 @@ CONFIG_NETFILTER_XT_TARGET_MARK=y
+ CONFIG_NETFILTER_XT_TARGET_CONNMARK=y
+ CONFIG_NETFILTER_XT_MATCH_OWNER=y
+ CONFIG_NFT_LIMIT=y
++CONFIG_SECURITY_APPARMOR=y
++CONFIG_SECURITY_APPARMOR_HASH=y
++CONFIG_SECURITY_APPARMOR_HASH_DEFAULT=y
++CONFIG_LSM="landlock,lockdown,yama,loadpin,safesetid,ipe,apparmor,bpf"
+--
+2.47.3

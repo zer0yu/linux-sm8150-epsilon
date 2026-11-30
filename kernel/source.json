@@ -8,7 +8,7 @@
       "repo": "https://github.com/torvalds/linux",
       "ref": "v6.19",
       "ref_type": "tag",
-      "note": "shallow clone at workspace build/linux; pin recorded in state/SOURCE-MANIFEST.md"
+      "note": "canonical upstream tag pin; practical build tree is Docker volume duo-vol, see workspace docs/build/KERNEL-BUILD-SOURCE.md"
     },
     "patch_series": {
       "repo": "https://github.com/sam1am/linuxduobench",
@@ -50,6 +50,6 @@
         "duo-root-6.19.0-00097.img": "cb3e6622e38344b05fc64cfe0e4ca591c85228031d1f33d88fd0f6c619850056"
       }
     },
-    "boot_verified": "NOT_TESTED — last verified boot: 6.19.0-00092 (2026-11-19, evidence/public/ramboot-6.19-evidence.md); 00097 img and 00108 build not yet booted"
+    "boot_verified": "PARTIAL — 00115-v4 payload was device-verified through the installed OpenDuo1 boot manager on 2026-11-24; older artifact notes are historical. Do not treat every intermediate image as tested."
   }
 }

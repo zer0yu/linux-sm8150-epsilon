@@ -1,1 +1,11 @@
 .DS_Store
+
+# Kernel build products and experimental binaries: source patches/manifests belong
+# in git; large boot images, modules tarballs, DTBs and build logs do not.
+kernel/experiments/**/artifacts/
+*.img
+*.tar.gz
+*.dtb
+Image.gz
+*.cpio.gz
+*.log

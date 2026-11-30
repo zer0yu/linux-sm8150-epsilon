@@ -35,52 +35,6 @@ Assisted-by: Devin (SWE-2 Max)
 diff --git a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 --- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
 +++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
-@@ -1334,6 +1334,36 @@
- 	mutex_unlock(&dpu_enc->enc_lock);
- }
- 
-+/*
-+ * The CTL of a modeset may have driven another display before: the resource
-+ * manager gives a CTL released by one CRTC to the next one that needs it,
-+ * and a command-mode encoder leaves its interface and DSC paths set in its
-+ * CTL when it is disabled. ->setup_intf_cfg() only adds to them, so such a
-+ * CTL would drive both interfaces. The CTL now belongs to this encoder's
-+ * CRTC alone: clear it before the phys encoders set it up. A CRTC in clone
-+ * mode shares its CTL with a writeback encoder, which sets its own paths in
-+ * it; leave that CTL as it is.
-+ */
-+static void _dpu_encoder_clear_ctl_paths(struct dpu_encoder_virt *dpu_enc)
-+{
-+	struct dpu_hw_ctl *cleared = NULL;
-+	int i;
-+
-+	if (dpu_enc->disp_info.intf_type == INTF_WB ||
-+	    drm_crtc_in_clone_mode(dpu_enc->base.crtc->state))
-+		return;
-+
-+	for (i = 0; i < dpu_enc->num_phys_encs; i++) {
-+		struct dpu_hw_ctl *ctl = dpu_enc->phys_encs[i]->hw_ctl;
-+
-+		if (!ctl || ctl == cleared || !ctl->ops.clear_intf_paths)
-+			continue;
-+
-+		ctl->ops.clear_intf_paths(ctl);
-+		cleared = ctl;
-+	}
-+}
-+
- static void dpu_encoder_virt_atomic_enable(struct drm_encoder *drm_enc,
- 					struct drm_atomic_state *state)
- {
-@@ -1359,6 +1389,8 @@
- 	trace_dpu_enc_enable(DRMID(drm_enc), cur_mode->hdisplay,
- 			     cur_mode->vdisplay);
- 
-+	_dpu_encoder_clear_ctl_paths(dpu_enc);
-+
- 	/* always enable slave encoder before master */
- 	if (dpu_enc->cur_slave && dpu_enc->cur_slave->ops.enable)
- 		dpu_enc->cur_slave->ops.enable(dpu_enc->cur_slave);
 @@ -1771,6 +1803,9 @@
  		msm_disp_snapshot_state(drm_enc->dev);
  	}

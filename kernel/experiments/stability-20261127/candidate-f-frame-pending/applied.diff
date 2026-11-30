@@ -1,0 +1,99 @@
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_crtc.c
+@@ -992,6 +992,19 @@
+ 	return rc;
+ }
+ 
++/* Must precede the kickoff: the frame-done can be handled before it returns. */
++static void dpu_crtc_count_pending_frame(struct drm_crtc *crtc)
++{
++	struct dpu_crtc *dpu_crtc = to_dpu_crtc(crtc);
++
++	if (atomic_inc_return(&dpu_crtc->frame_pending) == 1) {
++		/* acquire bandwidth and other resources */
++		DRM_DEBUG_ATOMIC("crtc%d first commit\n", crtc->base.id);
++	} else {
++		DRM_DEBUG_ATOMIC("crtc%d commit\n", crtc->base.id);
++	}
++}
++
+ static int dpu_crtc_kickoff_clone_mode(struct drm_crtc *crtc)
+ {
+ 	struct drm_encoder *encoder;
+@@ -1017,6 +1030,8 @@
+ 
+ 	dpu_vbif_clear_errors(dpu_kms);
+ 
++	dpu_crtc_count_pending_frame(crtc);
++
+ 	/*
+ 	 * Kickoff real time encoder last as it's the encoder that
+ 	 * will do the flush
+@@ -1074,6 +1089,8 @@
+ 
+ 		dpu_vbif_clear_errors(dpu_kms);
+ 
++		dpu_crtc_count_pending_frame(crtc);
++
+ 		drm_for_each_encoder_mask(encoder, crtc->dev,
+ 				crtc->state->encoder_mask) {
+ 			dpu_encoder_kickoff(encoder);
+@@ -1081,12 +1098,6 @@
+ 		}
+ 	}
+ 
+-	if (atomic_inc_return(&dpu_crtc->frame_pending) == 1) {
+-		/* acquire bandwidth and other resources */
+-		DRM_DEBUG_ATOMIC("crtc%d first commit\n", crtc->base.id);
+-	} else
+-		DRM_DEBUG_ATOMIC("crtc%d commit\n", crtc->base.id);
+-
+ 	dpu_crtc->play_count++;
+ 
+ 	reinit_completion(&dpu_crtc->frame_done_comp);
+--- a/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
++++ b/drivers/gpu/drm/msm/disp/dpu1/dpu_encoder.c
+@@ -1587,6 +1587,14 @@
+ 	}
+ }
+ 
++static bool dpu_encoder_is_cwb_writeback(struct drm_encoder *drm_enc)
++{
++	struct dpu_encoder_virt *dpu_enc = to_dpu_encoder_virt(drm_enc);
++
++	return drm_enc->encoder_type == DRM_MODE_ENCODER_VIRTUAL &&
++	       dpu_enc->cwb_mask;
++}
++
+ /**
+  * dpu_encoder_frame_done_callback - Notify virtual encoder that this phys
+  *     encoder completes last request frame
+@@ -1633,11 +1641,16 @@
+ 			dpu_encoder_resource_control(drm_enc,
+ 					DPU_ENC_RC_EVENT_FRAME_DONE);
+ 
+-			if (dpu_enc->crtc)
++			/*
++			 * In clone mode the writeback job has its own completion
++			 * signalling; only the real-time encoder completes the
++			 * CRTC frame.
++			 */
++			if (dpu_enc->crtc && !dpu_encoder_is_cwb_writeback(drm_enc))
+ 				dpu_crtc_frame_event_cb(dpu_enc->crtc, event);
+ 		}
+ 	} else {
+-		if (dpu_enc->crtc)
++		if (dpu_enc->crtc && !dpu_encoder_is_cwb_writeback(drm_enc))
+ 			dpu_crtc_frame_event_cb(dpu_enc->crtc, event);
+ 	}
+ }
+@@ -2770,7 +2783,8 @@
+ 
+ 	event = DPU_ENCODER_FRAME_EVENT_ERROR;
+ 	trace_dpu_enc_frame_done_timeout(DRMID(drm_enc), event);
+-	dpu_crtc_frame_event_cb(dpu_enc->crtc, event);
++	if (!dpu_encoder_is_cwb_writeback(drm_enc))
++		dpu_crtc_frame_event_cb(dpu_enc->crtc, event);
+ }
+ 
+ static const struct drm_encoder_helper_funcs dpu_encoder_helper_funcs = {

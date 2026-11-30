@@ -58,7 +58,7 @@ index 3f96b10b5f61..d38be8dc28ef 100644
 --- a/drivers/gpu/drm/msm/adreno/a6xx_gmu.h
 +++ b/drivers/gpu/drm/msm/adreno/a6xx_gmu.h
 @@ -13,6 +13,12 @@
- #include "adreno_gpu.h"
+ #include "msm_drv.h"
  #include "a6xx_hfi.h"
  
 +/*

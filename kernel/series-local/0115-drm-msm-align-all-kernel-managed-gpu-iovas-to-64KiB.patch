@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: duo-workbench <duo@localhost>
+Date: Sat, 21 Nov 2026 17:30:00 +0000
+Subject: [PATCH 0115] drm/msm: align all kernel-managed GPU iovas to 64 KiB
+
+Commit 5d09a8bb3d82 ("drm/msm: align kernel-managed GPU iovas of 64 KiB+
+objects to 64 KiB") only aligns objects of 64 KiB or more. Smaller BOs still
+pack at 4 KiB granularity, so a 64 KiB block can still start inside an
+unmapped gap between packed BOs and the CCU keeps faulting at block-aligned
+iovas.
+
+On this device (SM8150, A640), remaining faults after 5d09a8bb3d82 are all at
+64 KiB boundaries immediately adjacent to sub-64 KiB BOs. The CCU reads the
+64 KiB-aligned start of the block holding a bound render target (and fetches
+UBWC flag data in 64 KiB blocks), so any BO that can be bound as a target
+must own its block start regardless of size.
+
+Match the upstream RFC from Gaurav Suman (dri-devel 2026-11-09, measured
+10->0 CCU faults per login on the same A640) and align every kernel-managed
+VA to 64 KiB. The -ENOSPC page-alignment fallback is kept, so fixed-address
+ranges (GMU icache at 0x4000, etc.) still fit.
+
+https://patchew.org/linux/20261109-msm-va-align-v1-1-2e9b576d2e4e@gmail.com/
+
+Assisted-by: Devin (SWE-2 Max)
+---
+ drivers/gpu/drm/msm/msm_gem_vma.c | 17 ++++++++---------
+ 1 file changed, 8 insertions(+), 9 deletions(-)
+
+--- a/drivers/gpu/drm/msm/msm_gem_vma.c
++++ b/drivers/gpu/drm/msm/msm_gem_vma.c
+@@ -387,15 +387,16 @@
+ 		 * render target whose flag buffer starts mid-block makes the CCU
+ 		 * read below the buffer (iova = flag base rounded down to 64 KiB)
+ 		 * and fault. The downstream kgsl driver aligns every allocation of
+-		 * 64 KiB or more to 64 KiB; do the same where the range allows it.
++		 * 64 KiB or more to 64 KiB. Align all kernel-managed VAs, not
++		 * just large ones: the CCU also reads the 64 KiB-aligned start
++		 * of the block holding a bound render target, which must lie
++		 * inside the buffer itself regardless of its size.
+ 		 * Fixed-address ranges (e.g. the GMU icache at 0x4000) keep page
+ 		 * alignment.
+ 		 */
+-		ret = -ENOSPC;
+-		if (obj->size >= SZ_64K)
+-			ret = drm_mm_insert_node_in_range(&vm->mm, &vma->node,
+-								  obj->size, SZ_64K, 0,
+-								  range_start, range_end, 0);
++		ret = drm_mm_insert_node_in_range(&vm->mm, &vma->node,
++						  obj->size, SZ_64K, 0,
++						  range_start, range_end, 0);
+ 		if (ret == -ENOSPC)
+ 			ret = drm_mm_insert_node_in_range(&vm->mm, &vma->node,
+ 							  obj->size, PAGE_SIZE, 0,

@@ -1,0 +1,48 @@
+--- linux-stab-c/include/ufs/ufs_quirks.h	2026-11-20 10:46:59.429099900 +0000
++++ linux-stab-cu/include/ufs/ufs_quirks.h	2026-11-29 08:20:17.358888716 +0000
+@@ -101,6 +101,13 @@
+ #define UFS_DEVICE_QUIRK_SUPPORT_EXTENDED_FEATURES (1 << 10)
+ 
+ /*
++ * Some UFS devices need more delay after the device reference clock is
++ * turned on but before initiation of the state transition to STALL from
++ * a LS-MODE or from the HIBERN8 state.
++ */
++#define UFS_DEVICE_QUIRK_WAIT_AFTER_REF_CLK_UNGATE (1 << 11)
++
++/*
+  * Some ufs devices may need more time to be in hibern8 before exiting.
+  * Enable this quirk to give it an additional 100us.
+  */
+--- linux-stab-c/drivers/ufs/host/ufs-qcom.c	2026-11-20 13:47:31.960339481 +0000
++++ linux-stab-cu/drivers/ufs/host/ufs-qcom.c	2026-11-29 08:20:46.507733976 +0000
+@@ -838,11 +838,15 @@
+ 
+ 		/*
+ 		 * If we call hibern8 exit after this, we need to make sure that
+-		 * device ref_clk is stable for at least 1us before the hibern8
+-		 * exit command.
++		 * device ref_clk is stable before the hibern8 exit command.
+ 		 */
+-		if (enable)
+-			udelay(1);
++		if (enable) {
++			if (host->hba->dev_quirks &
++			    UFS_DEVICE_QUIRK_WAIT_AFTER_REF_CLK_UNGATE)
++				usleep_range(50, 60);
++			else
++				udelay(1);
++		}
+ 
+ 		host->is_dev_ref_clk_enabled = enable;
+ 	}
+@@ -1047,6 +1051,9 @@
+ 	  .model = UFS_ANY_MODEL,
+ 	  .quirk = UFS_DEVICE_QUIRK_PA_TX_HSG1_SYNC_LENGTH |
+ 		   UFS_DEVICE_QUIRK_PA_TX_DEEMPHASIS_TUNING },
++	{ .wmanufacturerid = UFS_VENDOR_SAMSUNG,
++	  .model = "KLUDG4UHDB-B2D1",
++	  .quirk = UFS_DEVICE_QUIRK_WAIT_AFTER_REF_CLK_UNGATE },
+ 	{}
+ };
+ 

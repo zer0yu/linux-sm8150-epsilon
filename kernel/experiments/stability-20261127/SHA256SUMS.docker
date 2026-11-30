@@ -1,0 +1,8 @@
+12bf3809f8599e0c92a5321d89cb812e4be836861e932bfab5f2f62ed47f106b  /work/exp-stability/candidate-b-bandwidth/0001-dpu-bandwidth-checked-state.patch
+c1e4cfb2369770b3be0ef200bbd0ff6ed3bf3646167a857e382e8dad625b94b8  /work/exp-stability/candidate-f-frame-pending/0001-dpu-frame-pending-ordering-cwb-owner.patch
+624196e5ad55b6535d8955d605c3ce546c65c570d910a407ca2117203cb8057b  /work/exp-stability/candidate-f-frame-pending/michael-burch-v2-reference.raw
+e47657e92c34e1a08596d6590eae1a0af2a89f707deef3daad2e31ffac1d0da4  /work/exp-stability/candidate-p-opp/0001-dpu-runtime-suspend-opp.patch
+7ced69895d7d3847e382ce8a105143ff84aedb760c994dd581f3ea7cee6053b5  /work/exp-stability/candidate-p-opp/0002-dpu-zero-rate-guard.patch
+d890a18e2ff2af8b40c0165be7d72ba7d036a990fd19cc9be5c480d2db6d6bbe  /work/exp-stability/candidate-p-opp/0003-dp-zero-rate-upstream-needs-local-adaptation.patch
+463f8e7b81224ea7428d927aa80d827f8e421fbd0f346c4b93548cd213b55ad6  /work/exp-stability/candidate-p-opp/0004-dsi-zero-rate.patch
+82e2e7da5acaf5ad61806265cd10236750253958aced0ebe809c0b3c21b92fe1  /work/exp-stability/candidate-p-opp/0005-dp-zero-rate-local-remaining.patch

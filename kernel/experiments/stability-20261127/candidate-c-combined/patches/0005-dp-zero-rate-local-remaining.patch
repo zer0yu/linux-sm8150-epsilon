@@ -1,0 +1,29 @@
+Subject: drm/msm/dp: Drop the remaining local zero OPP votes
+
+Local adaptation of commit cebfa9909e27ec7b ("drm/msm/dp: Drop
+dev_pm_opp_set_rate(0)") for the two pre-refactor teardown paths that still exist in this v6.19 tree. Runtime-PM and
+clock/PHY teardown pairing is documented in phase4-upstream-patch-audit.
+
+Assisted-by: Devin:SWE-2.1-Max
+---
+ drivers/gpu/drm/msm/dp/dp_ctrl.c | 2 --
+ 1 file changed, 2 deletions(-)
+
+--- a/drivers/gpu/drm/msm/dp/dp_ctrl.c
++++ b/drivers/gpu/drm/msm/dp/dp_ctrl.c
+@@ -2552,7 +2552,6 @@
+ 		ctrl->stream_clks_on = false;
+ 	}
+ 
+-	dev_pm_opp_set_rate(ctrl->dev, 0);
+ 	msm_dp_ctrl_link_clk_disable(&ctrl->msm_dp_ctrl);
+ 
+ 	phy_power_off(phy);
+@@ -2575,7 +2574,6 @@
+ 
+ 	msm_dp_ctrl_mainlink_disable(ctrl);
+ 
+-	dev_pm_opp_set_rate(ctrl->dev, 0);
+ 	msm_dp_ctrl_link_clk_disable(&ctrl->msm_dp_ctrl);
+ 
+ 	DRM_DEBUG_DP("Before, phy=%p init_count=%d power_on=%d\n",

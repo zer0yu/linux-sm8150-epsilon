@@ -1,0 +1,7 @@
+0001-dpu-runtime-suspend-opp.patch
+0002-dpu-zero-rate-guard.patch
+0003-dp-zero-rate-upstream-needs-local-adaptation.patch
+0004-dsi-zero-rate.patch
+0005-dp-zero-rate-local-remaining.patch
+0006-dpu-bandwidth-checked-state.patch
+0007-dpu-frame-pending-ordering-cwb-owner.patch

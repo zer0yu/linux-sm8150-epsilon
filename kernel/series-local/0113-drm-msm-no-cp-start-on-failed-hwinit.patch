@@ -28,6 +28,8 @@ Assisted-by: Devin (SWE-2 Max)
  drivers/gpu/drm/msm/msm_gpu.c | x
 
 diff --git a/drivers/gpu/drm/msm/msm_gpu.c b/drivers/gpu/drm/msm/msm_gpu.c
+--- a/drivers/gpu/drm/msm/msm_gpu.c
++++ b/drivers/gpu/drm/msm/msm_gpu.c
 @@ -552,9 +552,10 @@ static void recover_worker(struct kthread_work *work)
  
  		/*
