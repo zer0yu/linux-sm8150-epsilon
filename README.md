@@ -1,5 +1,7 @@
 # linux-sm8150-epsilon
 
+**English** · [简体中文](README.zh-CN.md)
+
 Mainline Linux kernel port for the **Microsoft Surface Duo 1**
 (Snapdragon 855 / SM8150 / `epsilon`).
 
